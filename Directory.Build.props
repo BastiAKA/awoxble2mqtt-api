@@ -1,0 +1,21 @@
+<Project>
+
+  <!--
+    Two release tracks until .NET 10 reaches end of support (November 2028):
+
+      net10.0  LTS — the production track (Raspberry Pi deploys)
+      net11.0  STS — the same code on the current runtime
+
+    Every shipping project multi-targets both, so one build produces both releases.
+    When .NET 10 goes EOL, drop net10.0 here and the 10.x branch in Directory.Build.targets.
+
+    The Windows TFMs pull the WinRT BLE backend for local debugging. They are only added when
+    building on Windows, so Linux/Pi builds don't need the Windows targeting packs (NETSDK1100).
+  -->
+  <PropertyGroup>
+    <AwoxTargetFrameworks>net10.0;net11.0</AwoxTargetFrameworks>
+    <AwoxWindowsTargetFrameworks>$(AwoxTargetFrameworks)</AwoxWindowsTargetFrameworks>
+    <AwoxWindowsTargetFrameworks Condition="'$(OS)' == 'Windows_NT'">$(AwoxTargetFrameworks);net10.0-windows10.0.19041.0;net11.0-windows10.0.19041.0</AwoxWindowsTargetFrameworks>
+  </PropertyGroup>
+
+</Project>

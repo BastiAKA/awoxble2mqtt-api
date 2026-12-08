@@ -4,7 +4,7 @@
 
 **Local-first control for AwoX / EGLO smart lamps — BLE mesh, no cloud, no phone app required.**
 
-A .NET 10 service that drives AwoX "Connect-C" and "Connect-Z" bulbs directly over their
+A .NET service (10 LTS and 11) that drives AwoX "Connect-C" and "Connect-Z" bulbs directly over their
 Bluetooth mesh, reads their live state passively, and bridges everything to Home Assistant
 (and from there to SmartThings / Apple Home / Google / Alexa over Matter).
 
@@ -100,8 +100,24 @@ dotnet run --project src/AwoxController.Api -f net10.0                 # Linux /
 dotnet run --project src/AwoxController.Api -f net10.0-windows10.0.19041.0   # Windows (WinRT)
 ```
 
+Swap `net10.0` for `net11.0` to run the .NET 11 track.
+
 API on `http://localhost:5080` (Swagger at `/swagger`). Full install, deployment and the smart-home
 bridge: **[docs/INSTALL.md](docs/INSTALL.md)**. Every setting explained: **[docs/CONFIGURATION.md](docs/CONFIGURATION.md)**.
+
+## Release tracks
+
+Until .NET 10 reaches end of support (November 2028) every release ships for two runtimes, built from
+the same code:
+
+| Track | Runtime | Use |
+|-------|---------|-----|
+| `net10.0` | .NET 10 LTS | production / Raspberry Pi |
+| `net11.0` | .NET 11 STS | the same build on the current runtime |
+
+`./scripts/build-release.ps1` runs the tests and builds both as portable, framework-dependent zips
+under `publish/release/`. Target frameworks live in `Directory.Build.props`, package versions per
+track in `Directory.Build.targets`.
 
 ## Key endpoints
 

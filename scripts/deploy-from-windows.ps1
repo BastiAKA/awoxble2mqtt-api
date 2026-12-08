@@ -3,6 +3,10 @@
 # alongside Home Assistant exhausts its RAM). .NET assemblies are architecture-independent IL, so the
 # linux net10.0 output runs as-is on the Pi's existing runtime.
 #
+# The Pi runs the net10.0 (LTS) track — the systemd units point at bin/Release/net10.0. The net11.0
+# release is built by scripts/build-release.ps1; deploying it needs the .NET 11 runtime on the Pi and
+# the unit paths switched to net11.0.
+#
 #   .\scripts\deploy-from-windows.ps1            # API only
 #   .\scripts\deploy-from-windows.ps1 -Bridge    # API + MQTT bridge
 #
@@ -11,7 +15,7 @@
 
 param(
     [switch]$Bridge,
-    [string]$PiHost = "basti@192.168.1.53",
+    [string]$PiHost = "basti@192.168.1.54",
     [string]$Key = "$HOME/.ssh/awox_pi"
 )
 $ErrorActionPreference = "Stop"
@@ -30,5 +34,5 @@ function Deploy($proj, $tfmArgs, $remoteDir, $unit) {
 
 Deploy "AwoxController.Api/AwoxController.Api.csproj" @("-f","net10.0") "AwoxController.Api" "awox-api"
 if ($Bridge) {
-    Deploy "AwoxController.MqttBridge/AwoxController.MqttBridge.csproj" @() "AwoxController.MqttBridge" "awox-mqtt-bridge"
+    Deploy "AwoxController.MqttBridge/AwoxController.MqttBridge.csproj" @("-f","net10.0") "AwoxController.MqttBridge" "awox-mqtt-bridge"
 }

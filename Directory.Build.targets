@@ -1,0 +1,29 @@
+<Project>
+
+  <!--
+    Central package versions shared by all projects, per release track (see Directory.Build.props).
+
+    Defined in a .targets file (not .props) on purpose: MSBuild evaluates every property — including
+    those from Directory.Build.targets — before any item, so the PackageReference items in the
+    project files see these values, and $(TargetFramework) is already known here even for
+    single-target projects that set it in their own body.
+  -->
+  <PropertyGroup>
+    <AwoxIsNet11>$(TargetFramework.StartsWith('net11'))</AwoxIsNet11>
+
+    <!-- Microsoft.Extensions.*, ASP.NET Core packages and the System.* security overrides:
+         always the latest servicing patch of the runtime the project targets. -->
+    <MsPkgVersion>10.0.16</MsPkgVersion>
+    <MsPkgVersion Condition="'$(AwoxIsNet11)' == 'true'">11.0.1</MsPkgVersion>
+
+    <SwaggerUiVersion>10.3.1</SwaggerUiVersion>
+    <SwaggerUiVersion Condition="'$(AwoxIsNet11)' == 'true'">11.0.1</SwaggerUiVersion>
+
+    <!-- EF Core stays on 10 in BOTH tracks: Oracle's MySQL provider (MySql.EntityFrameworkCore) only
+         exists for EF Core 10, and EF Core 10 runs fine on the .NET 11 runtime. Move the net11 track
+         to EF Core 11 once a matching MySQL provider ships. -->
+    <EfCoreVersion>10.0.16</EfCoreVersion>
+    <MySqlEfVersion>10.0.12</MySqlEfVersion>
+  </PropertyGroup>
+
+</Project>

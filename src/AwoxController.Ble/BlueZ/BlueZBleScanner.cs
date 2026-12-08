@@ -30,19 +30,40 @@ public sealed class BlueZBleScanner : IAwoxBleScanner
             return [];
         }
 
-        // Restrict discovery to LE for speed; ignore if the adapter rejects the filter.
-        try { await adapter.SetDiscoveryFilterAsync(new Dictionary<string, object> { ["Transport"] = "le" }); }
-        catch (Exception ex) { _logger.LogDebug(ex, "Could not set LE discovery filter (ignored)."); }
+        // The always-on advert scan (BleAdvStatusService) normally keeps LE discovery running on the
+        // same D-Bus client, so a second StartDiscovery fails with org.bluez.Error.InProgress. Join the
+        // running discovery instead — and only stop discovery if THIS scan started it, otherwise the
+        // StopDiscovery at the end would also kill the advert scan.
+        var startedHere = false;
+        if (!await IsDiscoveringAsync(adapter))
+        {
+            // Restrict discovery to LE for speed; ignore if the adapter rejects the filter.
+            try { await adapter.SetDiscoveryFilterAsync(new Dictionary<string, object> { ["Transport"] = "le" }); }
+            catch (Exception ex) { _logger.LogDebug(ex, "Could not set LE discovery filter (ignored)."); }
 
-        await adapter.StartDiscoveryAsync();
+            try
+            {
+                await adapter.StartDiscoveryAsync();
+                startedHere = true;
+            }
+            catch (Tmds.DBus.DBusException ex) when (ex.ErrorName == "org.bluez.Error.InProgress")
+            {
+                // Lost the race against the advert scan starting discovery — just join it.
+                _logger.LogDebug("Discovery started concurrently by another component; joining it.");
+            }
+        }
+
         try
         {
             await Task.Delay(duration, ct);
         }
         finally
         {
-            try { await adapter.StopDiscoveryAsync(); }
-            catch (Exception ex) { _logger.LogDebug(ex, "StopDiscovery threw (ignored)."); }
+            if (startedHere)
+            {
+                try { await adapter.StopDiscoveryAsync(); }
+                catch (Exception ex) { _logger.LogDebug(ex, "StopDiscovery threw (ignored)."); }
+            }
         }
 
         var devices = await adapter.GetDevicesAsync();
@@ -172,6 +193,16 @@ public sealed class BlueZBleScanner : IAwoxBleScanner
         }
 
         return result;
+    }
+
+    private async Task<bool> IsDiscoveringAsync(Adapter adapter)
+    {
+        try { return await adapter.GetDiscoveringAsync(); }
+        catch (Exception ex)
+        {
+            _logger.LogDebug(ex, "Reading the adapter's Discovering property failed (assuming not discovering).");
+            return false;
+        }
     }
 
     private async Task<T?> TryGetAsync<T>(Func<Task<T>> getter)

@@ -35,8 +35,21 @@ public sealed class BleController : ControllerBase
         [FromQuery] int seconds = 8, CancellationToken ct = default)
     {
         seconds = Math.Clamp(seconds, 1, 60);
-        var devices = await _scanner.ScanAsync(TimeSpan.FromSeconds(seconds), ct);
-        return Ok(devices);
+        try
+        {
+            var devices = await _scanner.ScanAsync(TimeSpan.FromSeconds(seconds), ct);
+            return Ok(devices);
+        }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested)
+        {
+            throw; // client went away — let ASP.NET Core handle the aborted request
+        }
+        catch (Exception ex)
+        {
+            // Adapter busy/powered off, BlueZ not reachable, … — report it like the other BLE
+            // endpoints instead of surfacing a stack trace.
+            return StatusCode(StatusCodes.Status503ServiceUnavailable, $"BLE scan failed: {ex.Message}");
+        }
     }
 
     /// <summary>

@@ -1,5 +1,6 @@
 using AwoxController.Api.Hubs;
 using AwoxController.Api.Notifications;
+using AwoxController.Api.Security;
 using AwoxController.Ble;
 using AwoxController.Core.Interfaces;
 using AwoxController.Core.Services;
@@ -173,6 +174,23 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseCors(CorsPolicy);
+
+// The SignalR hub streams the same lamp state the REST API serves, so it sits behind the same key
+// (Auth:ApiKey; empty = open). After UseCors, so CORS preflights are answered before this check.
+// Browser SignalR clients can't set headers on a WebSocket: the JS client sends accessTokenFactory's
+// value as 'Authorization: Bearer' on negotiate and as '?access_token=' on the socket — both accepted.
+app.Use(async (context, next) =>
+{
+    if (context.Request.Path.StartsWithSegments("/hubs")
+        && !HttpMethods.IsOptions(context.Request.Method)
+        && !ApiKey.IsAuthorized(context.Request, app.Configuration[ApiKey.ConfigKey], allowSignalRAccessToken: true))
+    {
+        context.Response.StatusCode = StatusCodes.Status401Unauthorized;
+        await context.Response.WriteAsJsonAsync(new { error = "Missing or invalid API key." });
+        return;
+    }
+    await next(context);
+});
 
 app.MapControllers();
 

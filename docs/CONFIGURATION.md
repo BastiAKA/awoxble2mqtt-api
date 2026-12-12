@@ -37,8 +37,9 @@ self-signed cert), so the Pi stays on plain HTTP.
 ```jsonc
 "Auth": { "ApiKey": "" }   // "" = OPEN (no auth). Set a key to require it.
 ```
-When set, send it as `X-Api-Key: <key>`, `Authorization: Bearer <key>`, or `?apiKey=`. The MQTT bridge
-has a matching `Bridge:ApiKey`.
+When set, send it as `X-Api-Key: <key>`, `Authorization: Bearer <key>`, or `?apiKey=`. The key also guards the
+SignalR hub (`/hubs/lights`); browser SignalR clients pass it via `accessTokenFactory` (sent as `Bearer` /
+`?access_token=`). The MQTT bridge has a matching `Bridge:ApiKey` and uses it for REST and the hub.
 
 ### Database — `ConnectionStrings` / `Database`
 ```jsonc

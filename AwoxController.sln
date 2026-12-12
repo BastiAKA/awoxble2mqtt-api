@@ -21,6 +21,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AwoxController.Data", "src\
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AwoxController.MqttBridge", "src\AwoxController.MqttBridge\AwoxController.MqttBridge.csproj", "{154F76BC-F436-451D-8C4F-0B1BBC0A9BF0}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AwoxController.Api.Tests", "tests\AwoxController.Api.Tests\AwoxController.Api.Tests.csproj", "{7A72263F-D9A1-4D0D-845A-C63D98A33034}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -115,6 +117,18 @@ Global
 		{154F76BC-F436-451D-8C4F-0B1BBC0A9BF0}.Release|x64.Build.0 = Release|Any CPU
 		{154F76BC-F436-451D-8C4F-0B1BBC0A9BF0}.Release|x86.ActiveCfg = Release|Any CPU
 		{154F76BC-F436-451D-8C4F-0B1BBC0A9BF0}.Release|x86.Build.0 = Release|Any CPU
+		{7A72263F-D9A1-4D0D-845A-C63D98A33034}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{7A72263F-D9A1-4D0D-845A-C63D98A33034}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{7A72263F-D9A1-4D0D-845A-C63D98A33034}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{7A72263F-D9A1-4D0D-845A-C63D98A33034}.Debug|x64.Build.0 = Debug|Any CPU
+		{7A72263F-D9A1-4D0D-845A-C63D98A33034}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{7A72263F-D9A1-4D0D-845A-C63D98A33034}.Debug|x86.Build.0 = Debug|Any CPU
+		{7A72263F-D9A1-4D0D-845A-C63D98A33034}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{7A72263F-D9A1-4D0D-845A-C63D98A33034}.Release|Any CPU.Build.0 = Release|Any CPU
+		{7A72263F-D9A1-4D0D-845A-C63D98A33034}.Release|x64.ActiveCfg = Release|Any CPU
+		{7A72263F-D9A1-4D0D-845A-C63D98A33034}.Release|x64.Build.0 = Release|Any CPU
+		{7A72263F-D9A1-4D0D-845A-C63D98A33034}.Release|x86.ActiveCfg = Release|Any CPU
+		{7A72263F-D9A1-4D0D-845A-C63D98A33034}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -127,5 +141,6 @@ Global
 		{99504B83-E733-479E-A08B-4116B232E13E} = {0AB3BF05-4346-4AA6-1389-037BE0695223}
 		{547AAA34-9FB6-4185-B14F-5651ECD4179C} = {36C62771-4B3B-46D4-B6A6-3509D5CBB19C}
 		{154F76BC-F436-451D-8C4F-0B1BBC0A9BF0} = {36C62771-4B3B-46D4-B6A6-3509D5CBB19C}
+		{7A72263F-D9A1-4D0D-845A-C63D98A33034} = {0AB3BF05-4346-4AA6-1389-037BE0695223}
 	EndGlobalSection
 EndGlobal

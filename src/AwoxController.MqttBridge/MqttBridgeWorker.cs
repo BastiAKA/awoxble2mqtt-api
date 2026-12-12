@@ -58,6 +58,19 @@ public sealed class MqttBridgeWorker : BackgroundService
             .AddJsonProtocol(o => o.PayloadSerializerOptions.PropertyNameCaseInsensitive = true)
             .Build();
         _hub.On<StateChanged>("StateChanged", OnStateChangedAsync);
+        // WithAutomaticReconnect() gives up after ~42 s (0/2/10/30 s) and then closes the connection for
+        // good — e.g. when the API restarts and needs longer for BLE/DB start-up. Without this handler the
+        // bridge would stop mirroring live state until it is restarted itself.
+        _hub.Closed += OnHubClosedAsync;
+    }
+
+    private Task OnHubClosedAsync(Exception? error)
+    {
+        if (_ct.IsCancellationRequested)
+            return Task.CompletedTask;
+        _logger.LogWarning(error, "SignalR hub connection closed; reconnecting.");
+        _ = ConnectHubWithRetryAsync(_ct);
+        return Task.CompletedTask;
     }
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
